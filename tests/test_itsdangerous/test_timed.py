@@ -110,6 +110,12 @@ class TestTimedSerializer(FreezeMixin, TestSerializer):
         assert exc_info.value.date_signed == ts
         assert serializer.load_payload(exc_info.value.payload) == value
 
+    def test_loads_unsafe_expired(self, serializer, value, freeze):
+        signed = serializer.dumps(value)
+        freeze.tick(timedelta(seconds=2))
+
+        assert serializer.loads_unsafe(signed, max_age=1) == (False, value)
+
     def test_return_payload(self, serializer, value, ts):
         signed = serializer.dumps(value)
         assert serializer.loads(signed, return_timestamp=True) == (value, ts)
