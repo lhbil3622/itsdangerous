@@ -82,6 +82,8 @@ class TestTimestampSigner(FreezeMixin, TestSigner):
             with pytest.raises(SignatureExpired) as exc_info:
                 signer.unsign(signed, max_age=10)
 
+            assert not signer.validate(signed, max_age=10)
+
         assert isinstance(exc_info.value.date_signed, datetime)
 
     def test_sig_error_date_signed(self, signer):
